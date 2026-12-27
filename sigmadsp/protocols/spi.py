@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-import spidev  # type: ignore
+import spidev
 
 from sigmadsp.helper.conversion import int16_to_bytes
 
@@ -14,12 +14,12 @@ from .common import DspProtocol
 logger = logging.getLogger(__name__)
 
 
-def build_spi_frame(address: int, data: bytes) -> bytearray:
+def build_spi_frame(address: int, data: bytes | bytearray) -> bytearray:
     """Build an SPI frame that is later written to the DSP.
 
     Args:
         address (int): The register address that the data is written to
-        data (bytes): The register content
+        data (bytes | bytearray): The register content
 
     Returns:
         bytearray: The complete SPI frame buffer
@@ -106,12 +106,12 @@ class SpiProtocol(DspProtocol):
         except OSError as e:
             logger.error("SPI failed to write frame %s with error: %s", str(frame), str(e))
 
-    def _write(self, address: int, data: bytes):
+    def _write(self, address: int, data: bytes | bytearray):
         """Write data over the SPI port onto a SigmaDSP.
 
         Args:
             address (int): Address to write to
-            data (bytes): Data to write
+            data (bytes | bytearray): Data to write
         """
         for chunk_address, chunk_data in self.writable_data(address, data, self.MAX_PAYLOAD_WORDS):
             frame = build_spi_frame(chunk_address, chunk_data)

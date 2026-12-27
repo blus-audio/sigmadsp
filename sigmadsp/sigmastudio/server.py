@@ -113,7 +113,10 @@ class SigmaStudioRequestHandler(socketserver.BaseRequestHandler):
     """Request handler for messages from SigmaStudio."""
 
     request: socket.socket
-    server: SigmaStudioTcpServer
+    # Narrowing the server type is a common pattern for 'BaseRequestHandler'
+    # subclasses. 'ty' does not allow narrowing overrides of the mutable
+    # 'server' attribute, hence this suppression.
+    server: SigmaStudioTcpServer  # ty: ignore[incompatible-mutable-override]
 
     def read(self, amount: int) -> bytes:
         """Reads the specified amount of data from the socket.

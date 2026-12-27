@@ -57,11 +57,9 @@ def test_field() -> None:
 
     with pytest.raises(AssertionError) as _:
         # Does not fit in one byte
-        # FIXME: Type is correct, see https://github.com/python/mypy/issues/3004.
-        operation_field.value = b"\x1234"  # type: ignore
+        operation_field.value = b"\x1234"
 
-    # FIXME: Type is correct, see https://github.com/python/mypy/issues/3004.
-    operation_field.value = b"\x90"  # type: ignore
+    operation_field.value = b"\x90"
 
     with pytest.raises(AssertionError) as _:
         # 256 does not fit in one byte

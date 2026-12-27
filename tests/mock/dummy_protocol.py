@@ -1,5 +1,7 @@
 """This module implements a dummy protocol handler for testing purposes."""
 
+from __future__ import annotations
+
 import logging
 
 from sigmadsp.protocols.common import DspProtocol
@@ -47,15 +49,15 @@ class DummyProtocol(DspProtocol):
         else:
             return data[:length]
 
-    def _write(self, address: int, data: bytes):
+    def _write(self, address: int, data: bytes | bytearray):
         """Write dummy data.
 
         Args:
             address (int): Address to write to
-            data (bytes): Data to write
+            data (bytes | bytearray): Data to write
         """
         self._write_requests.append(WriteRequest(address, data))
-        self._memory[address] = data
+        self._memory[address] = bytes(data)
 
     @property
     def read_requests(self) -> list[ReadRequest]:

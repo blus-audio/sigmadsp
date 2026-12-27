@@ -1,5 +1,7 @@
 """This module implements the base class for I2C and SPI communication handlers."""
 
+from __future__ import annotations
+
 import logging
 import threading
 from abc import ABC, abstractmethod
@@ -35,17 +37,17 @@ class DspProtocol(ABC):
         self.thread.start()
 
     def writable_data(
-        self, address: int, data: bytes, max_payload_size_word: int
-    ) -> Generator[tuple[int, bytes], Any, None]:
+        self, address: int, data: bytes | bytearray, max_payload_size_word: int
+    ) -> Generator[tuple[int, bytes | bytearray], Any, None]:
         """Yields chunks of writable data, according to the interface's capabilities.
 
         Args:
             address (int): Address to write to.
-            data (bytes): Data to write.
+            data (bytes | bytearray): Data to write.
             max_payload_size_word (int): The number of words (32 bit) that the interface can transfer at once.
 
         Returns:
-            Generator[tuple[int, bytes], Any, None]: The generator over writable chunks of data.
+            Generator[tuple[int, bytes | bytearray], Any, None]: The generator over writable chunks of data.
                 Gives tuples of DSP register address and writable binary data.
         """
         remaining_data_size = len(data)
@@ -73,12 +75,12 @@ class DspProtocol(ABC):
                 yield current_address, current_data
                 remaining_data_size = 0
 
-    def write(self, address: int, data: bytes):
+    def write(self, address: int, data: bytes | bytearray):
         """Write data over the hardware interface via the pipe to the hardware thread.
 
         Args:
             address (int): DSP register address to write to
-            data (bytes): Binary data to write
+            data (bytes | bytearray): Binary data to write
         """
         self.transmit_queue.put(WriteRequest(address, data))
 
@@ -129,10 +131,10 @@ class DspProtocol(ABC):
         """
 
     @abstractmethod
-    def _write(self, address: int, data: bytes):
+    def _write(self, address: int, data: bytes | bytearray):
         """Write data onto a SigmaDSP.
 
         Args:
             address (int): Address to write to.
-            data (bytes): Data to write.
+            data (bytes | bytearray): Data to write.
         """

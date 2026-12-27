@@ -60,7 +60,7 @@ def test_backend_service(settings: SigmadspSettings):
     protocol: DummyProtocol = typing.cast(DummyProtocol, backend.dsp.dsp_protocol)
     protocol.write(safety_hash_cell.parameter_address, int32_to_bytes(safety_hash_cell.parameter_value))
 
-    with Path("sigma_studio_dump.pkl").open("rb") as dump_file:
+    with (Path(__file__).parent / "sigma_studio_dump.pkl").open("rb") as dump_file:
         dump: tuple[list[bytes], list[ReadRequest | WriteRequest]] = pickle.load(dump_file)
         raw_requests, requests = dump
 

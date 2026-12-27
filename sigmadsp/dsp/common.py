@@ -47,6 +47,11 @@ class Pin:
     name: str
     number: int
 
+    # Subclasses intentionally narrow 'control' to their concrete device types
+    # (see 'InputPin' and 'OutputPin' below). 'ty' does not allow narrowing
+    # overrides of mutable attributes, hence these suppressions.
+    control: gpiozero.GPIODevice = field(init=False, repr=False, compare=False)
+
     def __post_init__(self):
         """Initialize the generic device, based on the configured parameters."""
         self.control = gpiozero.GPIODevice(self.number)
@@ -59,10 +64,15 @@ class InputPin(Pin):
     pull_up: bool
     active_state: bool
     bounce_time: float | None
+    control: gpiozero.DigitalInputDevice = field(  # ty: ignore[incompatible-mutable-override]
+        init=False, repr=False, compare=False
+    )
 
     def __post_init__(self):
         """Initialize the input device, based on the configured parameters."""
-        self.control = gpiozero.DigitalInputDevice(self.number, self.pull_up, self.active_state, self.bounce_time)
+        self.control = gpiozero.DigitalInputDevice(
+            self.number, pull_up=self.pull_up, active_state=self.active_state, bounce_time=self.bounce_time
+        )
 
 
 @dataclass
@@ -71,10 +81,15 @@ class OutputPin(Pin):
 
     initial_value: bool
     active_high: bool
+    control: gpiozero.DigitalOutputDevice = field(  # ty: ignore[incompatible-mutable-override]
+        init=False, repr=False, compare=False
+    )
 
     def __post_init__(self):
         """Initialize the output device, based on the configured parameters."""
-        self.control = gpiozero.DigitalOutputDevice(self.number, self.active_high, self.initial_value)
+        self.control = gpiozero.DigitalOutputDevice(
+            self.number, active_high=self.active_high, initial_value=self.initial_value
+        )
 
 
 @dataclass
@@ -157,7 +172,7 @@ class Dsp(ABC):
         """
         pin = self.get_pin_by_name("reset")
 
-        if pin:
+        if isinstance(pin, OutputPin):
             logger.info("Hard-resetting the DSP.")
 
             pin.control.on()
@@ -170,12 +185,12 @@ class Dsp(ABC):
         # Soft-reset in the end, for flushing registers.
         self.soft_reset()
 
-    def write(self, address: int, data: bytes):
+    def write(self, address: int, data: bytes | bytearray):
         """Write data to the DSP using the configured communication handler.
 
         Args:
             address (int): Address to write to
-            data (bytes): Data to write
+            data (bytes | bytearray): Data to write
         """
         assert address >= 0
 
@@ -260,12 +275,12 @@ class Dsp(ABC):
         """Soft reset the DSP."""
 
     @abstractmethod
-    def safeload(self, address: int, data: bytes):
+    def safeload(self, address: int, data: bytes | bytearray):
         """Write data to the chip using chip-specific safeload.
 
         Args:
             address (int): Address to write to
-            data (bytes): Data to write
+            data (bytes | bytearray): Data to write
         """
 
     def set_parameter_value(self, value: float | int, address: int, data_format: ParameterType) -> None:
@@ -276,7 +291,7 @@ class Dsp(ABC):
             address (int): The target address
             data_format (PARAMETER_TYPE): The data type of value. Can be ``float`` or ``int``.
         """
-        data_register: bytes | None = None
+        data_register: bytes | bytearray | None = None
 
         if data_format == "float":
             data_register = int32_to_bytes(self.float_to_frac(value))

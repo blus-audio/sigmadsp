@@ -87,12 +87,12 @@ class I2cProtocol(DspProtocol):
 
         return bytes(read_message)
 
-    def _write(self, address: int, data: bytes):
+    def _write(self, address: int, data: bytes | bytearray):
         """Write data over the I2C port onto a SigmaDSP.
 
         Args:
             address (int): Address to write to.
-            data (bytes): Data to write.
+            data (bytes | bytearray): Data to write.
         """
         for chunk_address, chunk_data in self.writable_data(address, data, self.MAX_PAYLOAD_WORDS):
             payload = list(int16_to_bytes(chunk_address))

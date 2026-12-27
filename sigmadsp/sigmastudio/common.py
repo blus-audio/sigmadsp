@@ -1,5 +1,7 @@
 """This module contains the common classes for SigmaStudio protocol handling."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 
@@ -8,7 +10,7 @@ class WriteRequest:
     """SigmaStudio requests to write data to the DSP."""
 
     address: int
-    data: bytes
+    data: bytes | bytearray
 
 
 class SafeloadRequest(WriteRequest):

@@ -12,7 +12,7 @@ repos:
       - id: check-yaml
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.15.7"
+    rev: "v0.17.8"
     hooks:
       - id: ruff-format
         args:
@@ -23,15 +23,23 @@ repos:
           - --fix
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1
+    rev: v1.53.0
     hooks:
       - id: typos
         args: [] # Do not auto-fix
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.19.1
+  # Note: a local, pinned hook is used instead of the official 'ty-pre-commit'
+  # repository, which requires network access, when running, and is therefore
+  # incompatible with the pre-commit.ci runner. Pin updates must be done
+  # manually here, as the pre-commit.ci autoupdater skips local hooks.
+  # 'gpiozero' is installed, so that 'gpiozero'-dependent type suppressions in
+  # the source are correctly treated as used.
+  - repo: local
     hooks:
-      - id: mypy
-        additional_dependencies: [types-protobuf, types-PyYAML, types-retry]
-        args:
-          - --check-untyped-defs
+      - id: ty
+        name: ty
+        entry: ty check
+        language: python
+        additional_dependencies: [ty==1.5.0, gpiozero~=2.0]
+        pass_filenames: false
+        always_run: true

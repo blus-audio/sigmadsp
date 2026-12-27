@@ -1,5 +1,7 @@
 """This module provides functionality for controlling SigmaDSP ADAU14xx hardware."""
 
+from __future__ import annotations
+
 import logging
 import math
 
@@ -45,12 +47,12 @@ class Adau14xx(Dsp):
         self.write(Adau14xx.RESET_REGISTER, int16_to_bytes(1))
         logger.info("Soft-resetting the DSP.")
 
-    def safeload(self, address: int, data: bytes):
+    def safeload(self, address: int, data: bytes | bytearray):
         """Write data to the chip using software safeload.
 
         Args:
             address (int): Address to write to
-            data (bytes): Data to write; multiple parameters should be concatenated
+            data (bytes | bytearray): Data to write; multiple parameters should be concatenated
         """
         # Number of words with length FIXPOINT_REGISTER_LENGTH in data.
         word_count = math.ceil(len(data) / self.FIXPOINT_REGISTER_LENGTH)

@@ -173,7 +173,7 @@ class PacketHeader:
         Args:
             field (Field): The field to add.
         """
-        if field not in self:
+        if field.name not in self:
             self._fields[field.name] = field
 
             self._sort_fields_by_offset()
@@ -246,9 +246,8 @@ class PacketHeader:
         """
         assert name in self, f"Invalid field name {name}; valid names are '{self._fields.keys()}'"
 
-        # FIXME: Type is correct, see https://github.com/python/mypy/issues/3004.
         # The value attribute has different types for setting and getting. During setting, there is a conversion step.
-        self._fields[name].value = value  # type: ignore
+        self._fields[name].value = value
 
     def __getitem__(self, name: FieldName) -> Field:
         """Get a field by its name.

@@ -69,12 +69,12 @@ class Adau1x0x(Dsp):
         """
         logger.info("Soft-reset is not available on ADAU1x01")
 
-    def safeload(self, address: int, data: bytes):
-        """Write data to the chip using hardware safeload.
+    def safeload(self, address: int, data: bytes | bytearray):
+        """Write data to the chip using safeload.
 
         Args:
             address (int): Address to write to
-            data (bytes): Data to write; multiple words should be concatenated.
+            data (bytes | bytearray): Data to write; multiple words should be concatenated.
         """
         # Number of words with length FIXPOINT_REGISTER_LENGTH in data.
         word_count = math.ceil(len(data) / self.FIXPOINT_REGISTER_LENGTH)

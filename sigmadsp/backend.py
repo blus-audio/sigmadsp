@@ -20,7 +20,6 @@ from multiprocessing import Queue
 from pathlib import Path
 
 import grpc
-from retry.api import retry_call
 
 import sigmadsp
 from sigmadsp.dsp.common import ConfigurationError, Dsp, SafetyCheckError
@@ -141,8 +140,27 @@ class BackendService(BackendServicer):
         safety_check_thread.start()
 
     def retry_safety_check(self) -> None:
-        """The ``safety_check``, but with retries."""
-        retry_call(self.safety_check, exceptions=SafetyCheckError, tries=5, delay=5)
+        """The ``safety_check``, but with retries.
+
+        Retries the safety check a fixed number of times, with a fixed delay in between.
+
+        Raises:
+            SafetyCheckError: If the safety check failed after all retries.
+        """
+        safety_check_tries = 5
+        safety_check_delay = 5
+
+        for attempt in range(safety_check_tries):
+            try:
+                self.safety_check()
+                return
+
+            except SafetyCheckError:
+                logger.warning("Safety check attempt %d/%d failed.", attempt + 1, safety_check_tries)
+                if attempt == safety_check_tries - 1:
+                    raise
+
+                time.sleep(safety_check_delay)
 
     def safety_check(self) -> None:
         """Check a hash cell within the DSP's memory against a hash value from the parameter file.
