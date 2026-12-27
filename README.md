@@ -46,43 +46,97 @@ The last column denotes the string to put in the backend settings file (see [Con
 ## Installation
 :zap: **Running the installation can overwrite your existing configuration.** For upgrading, see [Upgrading](#upgrading)!
 
-These instructions are given for Raspberry Pi hardware (tested on Pi 4 and 5), running on Raspbperry Pi OS 12 (bookworm).
+These instructions are given for Raspberry Pi hardware (tested on Pi 4 and 5), running on Raspberry Pi OS 12 (bookworm) or 13 (trixie).
 
 First, enable I2C and/or SPI peripherals by running
 ```
 sudo raspi-config nonint do_spi 1
-sudo raspi-config nonint do_ic2 1
+sudo raspi-config nonint do_i2c 1
 ```
 
-For installing `sigmadsp`, please install git first, then clone this repository and run the installation script.
+For installing `sigmadsp`, download the installation script and run it. The script enables the required peripherals itself, so the `raspi-config` calls above are optional.
+It installs the Python package from [PyPI](https://pypi.org/project/sigmadsp/), which includes the `sigmadsp-backend` (the backend) and `sigmadsp` (the frontend) executables, and sets up a system service, which runs `sigmadsp-backend` in the background.
+No clone of this repository is required:
 
 ```bash
-sudo apt install git &&
-git clone https://github.com/elagil/sigmadsp.git &&
-cd sigmadsp &&
+sudo apt install pipx &&
+curl -fsSL https://raw.githubusercontent.com/elagil/sigmadsp/main/install.sh -o install.sh &&
+chmod +x install.sh &&
 ./install.sh
 ```
 
-The script installs the Python package, which includes the `sigmadsp-backend` (the backend) and `sigmadsp` (the frontend) executables.
-It also sets up a system service, which runs `sigmadsp-backend` in the background.
+The script is self-contained, so it can also be run from an existing clone of this repository (`cd sigmadsp && ./install.sh`). In both variants, the package is installed from the latest PyPI release.
 
 [pipx](https://pypa.github.io/pipx/) is used for installing the Python package in an isolated way, without having to use `sudo pip install <package>`.
 
+Running the script with the `-y` flag (`./install.sh -y`) performs a non-interactive installation: any existing configuration is kept and all questions are answered automatically.
+
+### Package only, from PyPI
+
+If the backend service should not be set up, install only the Python package:
+
+```bash
+sudo apt install pipx &&
+pipx ensurepath &&
+pipx install sigmadsp
+```
+
+This provides the `sigmadsp` and `sigmadsp-backend` executables. Please note that the backend requires a configuration file at its default path (see [Backend configuration](#backend-configuration)) and aborts without one. Also, the user, which runs the backend, must have access to the used SPI/I2C and GPIO devices (e.g. via the `spi`, `i2c` and `gpio` groups).
+
+### Development installation, from git
+
+For developing on the code itself, install the package from a clone of this repository, instead of from PyPI:
+
+```bash
+git clone https://github.com/elagil/sigmadsp.git &&
+cd sigmadsp &&
+pipx install .
+```
+
+Please note:
+- A deep clone is recommended. The package version is derived from the repository tags, which are missing in shallow (`--depth 1`) clones.
+- The `sigmadsp-backend` can simply be run manually for development. The installation script installs or overwrites with the PyPI release, so a service backed by a local build would be replaced.
+
 ## Upgrading
 
-For upgrading, use `pipx` to upgrade the Python package and restart the backend service afterwards:
+Upgrade the Python package and restart the backend service afterwards:
 
 ```bash
 pipx upgrade sigmadsp &&
 sudo systemctl restart sigmadsp-backend.service
 ```
 
-## Removal
-
-From within the previously cloned repository folder `sigmadsp` run
+`pipx` re-installs the package from its original source: the latest PyPI release for script installs and PyPI-only installs, or your local clone for development installs. For the latter, pull new code before upgrading:
 
 ```bash
+cd sigmadsp &&
+git pull &&
+pipx upgrade sigmadsp &&
+sudo systemctl restart sigmadsp-backend.service
+```
+
+Alternatively, re-download and run the installation script to also apply changes to the service configuration. The existing configuration is kept:
+
+```bash
+./install.sh -y
+```
+
+Please note that the script installs the latest PyPI release, which would replace a development installation.
+
+## Removal
+
+For a full removal, including the backend service, download and run the uninstall script:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elagil/sigmadsp/main/uninstall.sh -o uninstall.sh &&
+chmod +x uninstall.sh &&
 ./uninstall.sh
+```
+
+For package-only installations, removing is simpler:
+
+```bash
+pipx uninstall sigmadsp
 ```
 
 If you find that this removal procedure leaves any files unremoved, please open an issue.

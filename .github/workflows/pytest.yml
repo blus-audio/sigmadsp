@@ -24,5 +24,8 @@ jobs:
       - name: Install package
         run: poetry install
 
+      - name: Type check with ty
+        run: poetry run ty check
+
       - name: Test package
         run: poetry run pytest
